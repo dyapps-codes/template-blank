@@ -6,8 +6,8 @@ import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom
 import { DypaiProvider, ProtectedRoute } from '@dypai-ai/client-sdk/react'
 import { Loader2 } from 'lucide-react'
 import { dypai } from '@/lib/dypai'
+import { appConfig } from '@/lib/app-config'
 import Index from './pages/Index'
-import NotFound from './pages/NotFound'
 import { Login } from './pages/Login'
 import { ForgotPassword } from './pages/ForgotPassword'
 import { ResetPassword } from './pages/ResetPassword'
@@ -30,28 +30,25 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Routes>
-            {/* ── Public routes ── */}
-            <Route path="/" element={<Index />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/forgot-password" element={<ForgotPassword />} />
-            <Route path="/reset-password" element={<ResetPassword />} />
+            {/* Public routes */}
+            <Route path={appConfig.loginPath} element={<Login />} />
+            <Route path={appConfig.forgotPasswordPath} element={<ForgotPassword />} />
+            <Route path={appConfig.passwordRecoveryPath} element={<ResetPassword />} />
 
-            {/* ── Protected routes ── wrap any private page inside here */}
+            {/* Private routes */}
             <Route
               element={
                 <ProtectedRoute
                   loadingComponent={<LoadingScreen />}
-                  unauthenticatedComponent={<Navigate to="/login" replace />}
+                  unauthenticatedComponent={<Navigate to={appConfig.loginPath} replace />}
                 >
                   <Outlet />
                 </ProtectedRoute>
               }
             >
-              {/* <Route path="/dashboard" element={<Dashboard />} /> */}
-              {/* ADD ALL PRIVATE ROUTES HERE */}
+              <Route path={appConfig.homePath} element={<Index />} />
+              <Route path="*" element={<Navigate to={appConfig.homePath} replace />} />
             </Route>
-
-            <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
       </TooltipProvider>
